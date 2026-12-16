@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Maratona Marvel</title>
+<meta name="claude:search" content="Lista de verificação dos filmes, séries e animações importantes da Marvel (MCU, X-Men, Quarteto Fantástico, Homem-Aranha, Blade) em ordem cronológica ou de lançamento, com uma frase sobre cada um, marcação de assistidos e progresso até Vingadores: Doomsday.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d6232a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Maratona Marvel">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--tx:#1b1b1f;--mu:#6b6b76;--ac:#d6232a;--bd:#e3e1dc;--ok:#1f9d55;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121216;--card:#1c1c22;--tx:#f0f0f3;--mu:#9a9aa6;--bd:#2c2c35;--ac:#ff4a50;--ok:#3ecf7a}}
+:root[data-theme="dark"]{--bg:#121216;--card:#1c1c22;--tx:#f0f0f3;--mu:#9a9aa6;--bd:#2c2c35;--ac:#ff4a50;--ok:#3ecf7a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--mu);font-size:13px;margin:0 0 12px}
+.prog{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+button{font:inherit;font-size:14px;padding:7px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+ul{list-style:none;margin:12px 0;padding:0}
+li{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
+li.d{opacity:.55}li.d .t{text-decoration:line-through}
+.ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--bd);flex:none;display:grid;place-items:center;color:#fff;font-size:14px}
+li.d .ck{background:var(--ok);border-color:var(--ok)}
+.n{color:var(--mu);font-size:12px;width:22px;flex:none;text-align:right}
+.t{font-weight:600;font-size:15px}
+.ds{font-size:13px;margin:2px 0}
+.m{color:var(--mu);font-size:12px}
+.tag{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--bd);margin-left:6px}
+.note{color:var(--mu);font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Maratona Marvel</h1>
+<p class="sub">Só o que importa para a história, até Vingadores: Doomsday. Toque para marcar como assistido.</p>
+<div class="prog"><b id="pc">0 de 0</b> <span class="note" id="pp"></span><div class="bar"><i id="bf"></i></div></div>
+<div class="row" id="sort"></div>
+<div class="row" id="flt"></div>
+<ul id="ls"></ul>
+<p class="note">Ordem cronológica = quando a história acontece, com X-Men, Quarteto, Homem-Aranha da Sony e Blade intercalados pelo ano da trama. Para quem está começando, a ordem de lançamento costuma ser a melhor. O Quarteto de 2025 se passa na Terra-828, um universo à parte.</p>
+<p><button id="rs">Zerar marcações</button></p>
+</main>
+<script>
+const D=`Capitão América: O Primeiro Vingador|1942–45|M|201107|Steve Rogers vira super-soldado e luta contra a Hydra.
+X-Men: Primeira Classe|1962|X|201106|Xavier e Magneto formam os primeiros mutantes na Guerra Fria.
+Quarteto Fantástico: Primeiros Passos|anos 1960 (Terra-828)|M|202507|A primeira família da Marvel enfrenta Galactus.
+X-Men: Dias de um Futuro Esquecido|1973 e futuro|X|201405|Wolverine volta ao passado para evitar um futuro de extermínio.
+X-Men Origens: Wolverine|1979|X|200905|A origem de Logan e o projeto Arma X.
+X-Men: Apocalipse|1983|X|201605|O primeiro mutante desperta e os jovens X-Men o enfrentam.
+X-Men: Fênix Negra|1992|X|201906|Jean Grey perde o controle de um poder cósmico.
+Capitã Marvel|1995|M|201903|Carol Danvers descobre quem é e inspira a Iniciativa Vingadores.
+Blade: O Caçador de Vampiros|1998|B|199808|Meio vampiro, Blade caça vampiros nas sombras da cidade.
+X-Men: O Filme|2000|X|200007|Os mutantes chegam às telas e a guerra com humanos começa.
+Blade II: O Caçador de Vampiros|2002|B|200203|Blade se alia aos vampiros contra uma ameaça pior.
+Homem-Aranha|2002|S|200205|Peter Parker ganha poderes e enfrenta o Duende Verde.
+X-Men 2|2003|X|200305|Mutantes se unem contra o plano do coronel Stryker.
+Homem-Aranha 2|2004|S|200407|Peter tenta equilibrar a vida e enfrenta o Doutor Octopus.
+Blade: Trinity|2004|B|200412|Blade se une aos Caçadores da Noite contra Drácula.
+Quarteto Fantástico (2005)|2005|Q|200507|Quatro cientistas ganham poderes após uma tempestade cósmica.
+X-Men: O Confronto Final|2006|X|200605|Uma "cura" para mutantes divide todos e a Fênix retorna.
+Quarteto Fantástico e o Surfista Prateado|2007|Q|200706|O Quarteto encara o arauto de Galactus.
+Homem-Aranha 3|2007|S|200705|Peter lida com o simbionte e seu lado sombrio.
+Homem de Ferro|2010|M|200805|Tony Stark constrói sua armadura e vira o Homem de Ferro.
+Homem de Ferro 2|2011|M|201005|Tony enfrenta Ivan Vanko e a pressão do governo.
+O Incrível Hulk|2011|M|200806|Bruce Banner foge enquanto tenta controlar o Hulk.
+Thor|2011|M|201105|Banido de Asgard, Thor aprende a ser herói na Terra.
+Os Vingadores|2012|M|201205|Os heróis se unem pela primeira vez contra Loki.
+O Espetacular Homem-Aranha|2012|S|201207|Nova origem de Peter, que enfrenta o Lagarto.
+Homem de Ferro 3|2012–13|M|201305|Tony, abalado após Nova York, enfrenta o Mandarim.
+Thor: O Mundo Sombrio|2013|M|201311|Thor luta contra os elfos negros e a Pedra do Infinito.
+Wolverine: Imortal|2013|X|201307|Logan viaja ao Japão e enfrenta uma ameaça pessoal.
+Capitão América: O Soldado Invernal|2014|M|201404|Steve descobre que a Hydra infiltrou a S.H.I.E.L.D.
+O Espetacular Homem-Aranha 2|2014|S|201405|Peter enfrenta Electro e o mistério do passado dos pais.
+Guardiões da Galáxia|2014|M|201408|Um grupo de criminosos improvisa uma equipe e salva a galáxia.
+Guardiões da Galáxia Vol. 2|2014|M|201705|Peter Quill conhece seu pai, Ego.
+Vingadores: Era de Ultron|2015|M|201505|Tony cria Ultron e a equipe quase se desfaz.
+Homem-Formiga|2015|M|201507|Scott Lang assume o manto e rouba a tecnologia Darrel.
+Quarteto Fantástico (2015)|2015|Q|201508|Reinício do Quarteto, com os jovens cientistas e Doutor Destino.
+Capitão América: Guerra Civil|2016|M|201605|Os Vingadores se dividem em dois lados.
+Deadpool|2016|X|201602|Wade Wilson vira o mercenário tagarela em busca de vingança.
+Viúva Negra|2016|M|202107|Natasha enfrenta seu passado depois da Guerra Civil.
+Pantera Negra|2016–18|M|201802|T’Challa assume o trono de Wakanda e enfrenta Killmonger.
+Homem-Aranha: De Volta ao Lar|2016|M|201707|Peter treina com Tony Stark e enfrenta o Abutre.
+Doutor Estranho|2016–17|M|201611|Um cirurgião arrogante vira o Mago Supremo.
+Thor: Ragnarok|2017|M|201711|Thor foge de Hela e se une ao Hulk contra o fim de Asgard.
+Homem-Formiga e a Vespa|2018|M|201807|Scott e Hope buscam Janet no Reino Quântico.
+Vingadores: Guerra Infinita|2018|M|201804|Thanos reúne as Joias e estala os dedos.
+Deadpool 2|2018|X|201805|Deadpool forma a X-Force para proteger um garoto mutante.
+Venom|2018|S|201810|Eddie Brock se funde ao simbionte Venom.
+Homem-Aranha no Aranhaverso|2018|S|201812|Miles Morales vira o Homem-Aranha e conhece outros Aranhas.
+Vingadores: Ultimato|2018–23|M|201904|Os heróis voltam no tempo para desfazer o estalar de Thanos.
+Loki (1ª temporada)|2012 / AVT|T|202106|Loki é capturado pela AVT e descobre o multiverso.
+WandaVision|2023|T|202101|Wanda cria uma realidade de sitcom para lidar com o luto.
+Falcão e o Soldado Invernal|2024|T|202103|Sam Wilson decide se assume o escudo do Capitão América.
+What If...? (1ª temporada)|multiverso|T|202108|Versões alternativas do MCU mostram o multiverso na prática.
+Shang-Chi e a Lenda dos Dez Anéis|2024|M|202109|Shang-Chi enfrenta o pai e a organização dos Dez Anéis.
+Eternos|2024|M|202111|Imortais protegem a Terra há milênios e encaram os Deviantes.
+Homem-Aranha: Longe de Casa|2024|M|201907|Peter enfrenta Mysterio durante a viagem de escola.
+Homem-Aranha: Sem Volta para Casa|2024|M|202112|Um feitiço traz vilões de outros universos e abre o multiverso.
+Venom: Tempo de Carnificina|2021|S|202110|Venom enfrenta Carnificina, com cena final ligada ao MCU.
+Doutor Estranho no Multiverso da Loucura|2024|M|202205|Estranho e América Chavez enfrentam a Feiticeira Escarlate.
+Homem-Aranha: Através do Aranhaverso|2023|S|202306|Miles encara a Sociedade das Aranhas e o destino de seu universo.
+Ms. Marvel|2024|T|202206|Kamala Khan descobre seus poderes e prepara As Marvels.
+Thor: Amor e Trovão|2025|M|202207|Thor enfrenta Gorr, o Carniceiro dos Deuses.
+Pantera Negra: Wakanda para Sempre|2025|M|202211|Wakanda enfrenta Talokan e o luto pelo rei T’Challa.
+Homem-Formiga e a Vespa: Quantumania|2025|M|202302|Scott encontra Kang no Reino Quântico.
+Loki (2ª temporada)|2024|T|202310|Loki luta para salvar a AVT e o multiverso.
+Guardiões da Galáxia Vol. 3|2025|M|202305|Os Guardiões salvam Rocket e enfrentam o Alto Evolucionário.
+As Marvels|2025|M|202311|Carol, Monica e Kamala trocam de lugar a cada uso dos poderes.
+Deadpool & Wolverine|2025|M|202407|Deadpool leva Wolverine ao MCU para salvar seu universo.
+Capitão América: Admirável Mundo Novo|2025|M|202502|Sam Wilson enfrenta uma crise internacional como Capitão América.
+Thunderbolts*|2025|M|202505|Anti-heróis formam uma equipe e encaram o Vazio.
+Homem-Aranha: Um Novo Dia|2026|M|202607|Peter segue sua vida solo depois de Sem Volta para Casa.
+Logan|2029|X|201703|Um Wolverine velho protege a jovem Laura no fim de sua história.
+Venom: A Última Rodada|2024|S|202410|Eddie e Venom enfrentam o fim de sua parceria.
+Vingadores: Doomsday (Destino)|a seguir|M|202612|Os heróis encaram o Doutor Destino em um confronto multiversal.`.split("\n").map((l,i)=>{const[t,y,u,r,d]=l.split("|");return{i,t,y,u,r:+r,d}});
+const U={M:"MCU",X:"X-Men",Q:"Quarteto",S:"Homem-Aranha (Sony)",B:"Blade",T:"Série"};
+let sort="c",flt="*",done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem("marvel-done")||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem("marvel-done",JSON.stringify([...done]))}catch(e){}};
+const $=id=>document.getElementById(id);
+function pills(el,opts,cur,fn){el.innerHTML="";opts.forEach(([k,l])=>{const b=document.createElement("button");b.textContent=l;if(k===cur)b.className="on";b.onclick=()=>{fn(k);render()};el.appendChild(b)})}
+function render(){
+pills($("sort"),[["c","Cronológica"],["r","Lançamento"]],sort,k=>sort=k);
+pills($("flt"),[["*","Todos"],["M","MCU"],["X","X-Men"],["Q","Quarteto"],["S","Homem-Aranha"],["B","Blade"],["T","Séries"]],flt,k=>flt=k);
+const all=[...D].sort((a,b)=>sort==="c"?a.i-b.i:a.r-b.r||a.i-b.i);
+const n=D.filter(f=>done.has(f.t)).length,p=Math.round(n/D.length*100);
+$("pc").textContent=n+" de "+D.length+" títulos";$("pp").textContent="("+p+"%)";$("bf").style.width=p+"%";
+const ls=$("ls");ls.innerHTML="";
+all.forEach((f,k)=>{if(flt!=="*"&&f.u!==flt)return;
+const li=document.createElement("li");if(done.has(f.t))li.className="d";
+li.innerHTML='<span class="n"></span><span class="ck"></span><div><div class="t"></div><div class="ds"></div><div class="m"></div></div>';
+li.querySelector(".n").textContent=k+1;
+li.querySelector(".ck").textContent=done.has(f.t)?"✓":"";
+li.querySelector(".t").textContent=f.t;
+li.querySelector(".ds").textContent=f.d;
+const lan=String(f.r).slice(0,4),m=li.querySelector(".m");
+m.append(sort==="c"?"História: "+f.y+" · lançado em "+lan:"Lançado em "+lan+" · história: "+f.y);
+const tg=document.createElement("span");tg.className="tag";tg.textContent=U[f.u];m.append(tg);
+li.onclick=()=>{done.has(f.t)?done.delete(f.t):done.add(f.t);save();render()};
+ls.appendChild(li)})}
+$("rs").onclick=()=>{done.clear();save();render()};
+render();
+</script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }</script>
+</body>
+</html>
